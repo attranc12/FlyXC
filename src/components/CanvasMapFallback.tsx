@@ -83,10 +83,11 @@ function getBaseTileUrl(styleId: MapStyleId, z: number, x: number, y: number): s
       return `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-OACI&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;
     case 'topo.es':
       return `https://www.ign.es/wmts/mapa-raster?layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix=${z}&TileCol=${x}&TileRow=${y}`;
-    case 'terrain':
     case 'topo.otm':
-    default:
       return `https://${sub}.tile.opentopomap.org/${z}/${x}/${y}.png`;
+    case 'terrain':
+    default:
+      return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`;
   }
 }
 
@@ -402,9 +403,9 @@ export const CanvasMapFallback: React.FC<CanvasMapFallbackProps> = ({
             ctx.fillStyle = poly.color;
             ctx.globalAlpha = 0.3;
             ctx.fill();
-            ctx.globalAlpha = 0.5;
+            ctx.globalAlpha = 0.75;
             ctx.strokeStyle = poly.color;
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 1.5;
             ctx.stroke();
           }
           ctx.globalAlpha = 1;
@@ -420,29 +421,48 @@ export const CanvasMapFallback: React.FC<CanvasMapFallbackProps> = ({
           });
           ctx.closePath();
           ctx.fillStyle = CLOSING_CIRCLE_COLOR;
-          ctx.globalAlpha = 0.3;
+          ctx.globalAlpha = 0.28;
           ctx.fill();
-          ctx.strokeStyle = CLOSING_CIRCLE_COLOR;
-          ctx.globalAlpha = 0.5;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#b88600';
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 1.5;
           ctx.stroke();
           ctx.globalAlpha = 1;
         }
 
-        // Raw 1px black line + 100px screen-spaced FORWARD_OPEN_ARROW chevrons (underneath 3px colored optimized line, matching flyxc.app)
+        // Raw black line (visible on unscored legs outside optimized circuit)
         ctx.beginPath();
         routePoints.forEach((pt, i) => {
           const s = latLonToScreen(pt.lat, pt.lon);
           if (i === 0) ctx.moveTo(s.x, s.y);
           else ctx.lineTo(s.x, s.y);
         });
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 1.25;
         ctx.stroke();
 
-        // Crisp 100px-spaced small open-arrow chevrons matching Google Maps FORWARD_OPEN_ARROW scale 1.5
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 1.5;
+        // Dark casing + 3px colored optimized XC circuit line
+        if (routeScore && routeScore.path.length >= 2) {
+          ctx.beginPath();
+          routeScore.path.forEach((pt, i) => {
+            const s = latLonToScreen(pt.lat, pt.lon);
+            if (i === 0) ctx.moveTo(s.x, s.y);
+            else ctx.lineTo(s.x, s.y);
+          });
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(26, 26, 26, 0.65)';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+
+          ctx.strokeStyle = CIRCUIT_COLORS[routeScore.circuitType];
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.95;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // 100px-spaced haloed black chevrons above the route line
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         for (let i = 0; i < routePoints.length - 1; i++) {
@@ -459,28 +479,16 @@ export const CanvasMapFallback: React.FC<CanvasMapFallbackProps> = ({
             const ax = a.x + (b.x - a.x) * t;
             const ay = a.y + (b.y - a.y) * t;
             ctx.beginPath();
-            ctx.moveTo(ax - Math.cos(ang - 0.58) * 6, ay - Math.sin(ang - 0.58) * 6);
+            ctx.moveTo(ax - Math.cos(ang - 0.58) * 6.5, ay - Math.sin(ang - 0.58) * 6.5);
             ctx.lineTo(ax, ay);
-            ctx.lineTo(ax - Math.cos(ang + 0.58) * 6, ay - Math.sin(ang + 0.58) * 6);
+            ctx.lineTo(ax - Math.cos(ang + 0.58) * 6.5, ay - Math.sin(ang + 0.58) * 6.5);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1.6;
             ctx.stroke();
           }
-        }
-
-        // 3px colored optimized XC circuit line ON TOP of raw black line (matching flyxc.app)
-        if (routeScore && routeScore.path.length >= 2) {
-          ctx.beginPath();
-          routeScore.path.forEach((pt, i) => {
-            const s = latLonToScreen(pt.lat, pt.lon);
-            if (i === 0) ctx.moveTo(s.x, s.y);
-            else ctx.lineTo(s.x, s.y);
-          });
-          ctx.strokeStyle = CIRCUIT_COLORS[routeScore.circuitType];
-          ctx.lineWidth = 3;
-          ctx.globalAlpha = 0.85;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.stroke();
-          ctx.globalAlpha = 1;
         }
       }
     }

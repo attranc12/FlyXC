@@ -142,24 +142,36 @@ function computeScaleBar(lat: number, zoom: number, distanceUnit: Units['distanc
 type XcHandleRef = { kind: 'vertex' | 'mid'; idx: number };
 
 /**
- * Generates a crisp 2x HiDPI Google Maps FORWARD_OPEN_ARROW chevron pointing right (+X)
- * for MapLibre's symbol-placement: 'line' layer (100px screen spacing, matching flyxc.app).
+ * Generates a crisp 2x HiDPI directional open-arrow chevron pointing right (+X)
+ * with a subtle white halo for high contrast over terrain contours and route casings.
  */
 function createXcArrowImageData(): ImageData {
-  const size = 28; // 14x14 CSS px at pixelRatio: 2
+  const size = 32; // 16x16 CSS px at pixelRatio: 2
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 3; // 1.5 CSS px
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+
+  // Subtle white halo so black chevron never blends into dark contour lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.lineWidth = 6; // 3 CSS px
   ctx.beginPath();
-  ctx.moveTo(9, 7);
-  ctx.lineTo(19, 14);
-  ctx.lineTo(9, 21);
+  ctx.moveTo(10, 8);
+  ctx.lineTo(22, 16);
+  ctx.lineTo(10, 24);
   ctx.stroke();
+
+  // Crisp black open-arrow chevron
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 3.2; // 1.6 CSS px
+  ctx.beginPath();
+  ctx.moveTo(10, 8);
+  ctx.lineTo(22, 16);
+  ctx.lineTo(10, 24);
+  ctx.stroke();
+
   return ctx.getImageData(0, 0, size, size);
 }
 
@@ -760,8 +772,8 @@ export const MapView: React.FC<MapViewProps> = ({
           source: 'xc-fai-src',
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': 1,
-            'line-opacity': 0.5,
+            'line-width': 1.5,
+            'line-opacity': 0.75,
           },
         });
       }
@@ -772,7 +784,7 @@ export const MapView: React.FC<MapViewProps> = ({
           source: 'xc-closing-src',
           paint: {
             'fill-color': CLOSING_CIRCLE_COLOR,
-            'fill-opacity': 0.3,
+            'fill-opacity': 0.28,
           },
         });
       }
@@ -782,13 +794,13 @@ export const MapView: React.FC<MapViewProps> = ({
           type: 'line',
           source: 'xc-closing-src',
           paint: {
-            'line-color': CLOSING_CIRCLE_COLOR,
-            'line-width': 1,
-            'line-opacity': 0.5,
+            'line-color': '#b88600',
+            'line-width': 1.5,
+            'line-opacity': 0.85,
           },
         });
       }
-      // Raw 1px black route line + 100px screen-spaced FORWARD_OPEN_ARROW chevrons (zIndex 100 on flyxc.app)
+      // Raw black route line (visible on any unscored legs outside the optimized circuit)
       if (!map.getLayer('xc-raw-line')) {
         map.addLayer({
           id: 'xc-raw-line',
@@ -796,12 +808,41 @@ export const MapView: React.FC<MapViewProps> = ({
           source: 'xc-raw-src',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': '#000000',
-            'line-width': 1,
-            'line-opacity': 1,
+            'line-color': '#111111',
+            'line-width': 1.25,
+            'line-opacity': 0.95,
           },
         });
       }
+      // Subtle dark casing underneath the 3px colored XC route line for crisp legibility on bright terrain
+      if (!map.getLayer('xc-opt-casing')) {
+        map.addLayer({
+          id: 'xc-opt-casing',
+          type: 'line',
+          source: 'xc-opt-src',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#1a1a1a',
+            'line-width': 5,
+            'line-opacity': 0.65,
+          },
+        });
+      }
+      // 3px colored optimized XC circuit line
+      if (!map.getLayer('xc-opt-line')) {
+        map.addLayer({
+          id: 'xc-opt-line',
+          type: 'line',
+          source: 'xc-opt-src',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 3,
+            'line-opacity': 0.95,
+          },
+        });
+      }
+      // 100px screen-spaced haloed open-arrow chevrons above the route line so they stay sharp at every zoom
       if (!map.getLayer('xc-arrows-symbol')) {
         map.addLayer({
           id: 'xc-arrows-symbol',
@@ -820,20 +861,6 @@ export const MapView: React.FC<MapViewProps> = ({
           },
         });
       }
-      // 3px colored optimized XC circuit line ON TOP of raw black line (zIndex 1000 on flyxc.app, letting crisp black arrow barbs peek out)
-      if (!map.getLayer('xc-opt-line')) {
-        map.addLayer({
-          id: 'xc-opt-line',
-          type: 'line',
-          source: 'xc-opt-src',
-          layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: {
-            'line-color': ['get', 'color'],
-            'line-width': 3,
-            'line-opacity': 0.85,
-          },
-        });
-      }
       // Midpoint & Vertex circles rendered natively in WebGL so they NEVER detach or lag behind lines during map drag!
       if (!map.getLayer('xc-midpoints-circle')) {
         map.addLayer({
@@ -841,10 +868,10 @@ export const MapView: React.FC<MapViewProps> = ({
           type: 'circle',
           source: 'xc-midpoints-src',
           paint: {
-            'circle-radius': ['case', ['==', ['get', 'hovered'], 1], 4.4, 3.7],
-            'circle-color': ['case', ['==', ['get', 'hovered'], 1], '#ffffff', 'rgba(255, 255, 255, 0.52)'],
-            'circle-stroke-color': ['case', ['==', ['get', 'hovered'], 1], '#000000', 'rgba(0, 0, 0, 0.58)'],
-            'circle-stroke-width': 1.15,
+            'circle-radius': ['case', ['==', ['get', 'hovered'], 1], 4.8, 4],
+            'circle-color': ['case', ['==', ['get', 'hovered'], 1], '#ffffff', 'rgba(255, 255, 255, 0.72)'],
+            'circle-stroke-color': ['case', ['==', ['get', 'hovered'], 1], '#000000', 'rgba(0, 0, 0, 0.78)'],
+            'circle-stroke-width': 1.25,
             'circle-pitch-alignment': 'viewport',
           },
         });
@@ -855,10 +882,10 @@ export const MapView: React.FC<MapViewProps> = ({
           type: 'circle',
           source: 'xc-vertices-src',
           paint: {
-            'circle-radius': ['case', ['==', ['get', 'hovered'], 1], 4.8, 4],
+            'circle-radius': ['case', ['==', ['get', 'hovered'], 1], 5.4, 4.5],
             'circle-color': '#ffffff',
             'circle-stroke-color': '#000000',
-            'circle-stroke-width': 1.25,
+            'circle-stroke-width': 1.5,
             'circle-pitch-alignment': 'viewport',
           },
         });

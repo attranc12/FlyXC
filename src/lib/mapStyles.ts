@@ -40,7 +40,7 @@ export const MAP_STYLE_OPTIONS: MapStyleOption[] = [
     label: 'Terrain',
     shortLabel: 'Terrain',
     group: 'base',
-    attribution: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors',
+    attribution: '© Esri, HERE, Garmin, © OpenStreetMap contributors',
   },
   {
     id: 'satellite',
@@ -109,7 +109,40 @@ export function buildMapStyle(styleId: MapStyleId, view3d: boolean, exaggeration
 
   const layers: StyleSpecification['layers'] = [];
 
-  if (styleId === 'terrain' || styleId === 'topo.otm') {
+  if (styleId === 'terrain') {
+    sources['base-tiles'] = {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 18,
+      attribution: '© Esri, HERE, Garmin, © OpenStreetMap contributors',
+    };
+    layers.push({
+      id: 'base-layer',
+      type: 'raster',
+      source: 'base-tiles',
+    });
+    sources['terrarium-hillshade-dem'] = {
+      type: 'raster-dem',
+      tiles: [TERRARIUM_DEM_URL],
+      encoding: 'terrarium',
+      tileSize: 256,
+      maxzoom: 14,
+    };
+    layers.push({
+      id: 'terrain-hillshade',
+      type: 'hillshade',
+      source: 'terrarium-hillshade-dem',
+      paint: {
+        'hillshade-exaggeration': view3d ? 0.35 : 0.18,
+        'hillshade-illumination-direction': sunEnabled ? 235 : 315,
+        'hillshade-shadow-color': '#4f6256',
+        'hillshade-highlight-color': '#ffffff',
+      },
+    });
+  } else if (styleId === 'topo.otm') {
     sources['base-tiles'] = {
       type: 'raster',
       tiles: [
@@ -125,31 +158,7 @@ export function buildMapStyle(styleId: MapStyleId, view3d: boolean, exaggeration
       id: 'base-layer',
       type: 'raster',
       source: 'base-tiles',
-      paint: {
-        'raster-saturation': styleId === 'terrain' ? -0.1 : 0,
-        'raster-contrast': styleId === 'terrain' ? 0.05 : 0,
-      },
     });
-    if (styleId === 'terrain') {
-      sources['terrarium-hillshade-dem'] = {
-        type: 'raster-dem',
-        tiles: [TERRARIUM_DEM_URL],
-        encoding: 'terrarium',
-        tileSize: 256,
-        maxzoom: 14,
-      };
-      layers.push({
-        id: 'terrain-hillshade',
-        type: 'hillshade',
-        source: 'terrarium-hillshade-dem',
-        paint: {
-          'hillshade-exaggeration': view3d ? 0.45 : 0.28,
-          'hillshade-illumination-direction': sunEnabled ? 235 : 315,
-          'hillshade-shadow-color': '#2b3e30',
-          'hillshade-highlight-color': '#ffffff',
-        },
-      });
-    }
   } else if (styleId === 'satellite' || styleId === 'hybrid') {
     sources['base-tiles'] = {
       type: 'raster',
