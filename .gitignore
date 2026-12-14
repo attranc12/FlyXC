@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build & TypeScript cache
+dist/
+*.tsbuildinfo
+
+# Wrangler / Cloudflare
+.wrangler/
+
+# Environment & secrets
+.env
+.env.*
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.log

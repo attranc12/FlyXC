@@ -1,0 +1,39 @@
+* PBT (Phetchabun, Thailand) Paragliding NOTAM Airspace
+* Source: PBT airspace.jpg (dates omitted)
+* Altitudes: Permitted flying blocks from GND to ceiling AGL
+* Note: Zone B vertices reordered (NW -> NE -> SE -> SW) for a non-self-intersecting polygon
+
+AC G
+AN PBT Zone B
+AL GND
+AH 10000FT AGL
+DP 16:25:48 N 101:04:29 E
+DP 16:21:00 N 101:26:28 E
+DP 15:37:26 N 101:16:43 E
+DP 15:41:20 N 100:56:21 E
+DP 16:25:48 N 101:04:29 E
+
+AC G
+AN PBT Zone C
+AL GND
+AH 8000FT AGL
+DP 16:57:55 N 101:07:30 E
+DP 16:45:01 N 101:06:12 E
+DP 16:44:26 N 101:15:50 E
+DP 16:35:58 N 101:15:33 E
+DP 16:36:41 N 101:05:38 E
+DP 16:25:48 N 101:04:29 E
+DP 16:21:00 N 101:26:28 E
+DP 16:54:41 N 101:28:07 E
+DP 16:57:55 N 101:07:30 E
+
+AC G
+AN PBT Zone D
+AL GND
+AH 7000FT AGL
+DP 17:18:46 N 101:15:56 E
+DP 17:02:31 N 101:08:00 E
+DP 16:45:05 N 101:06:11 E
+DP 16:43:41 N 101:27:38 E
+DP 16:54:41 N 101:28:07 E
+DP 17:18:46 N 101:15:56 E

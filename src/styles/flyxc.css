@@ -1,0 +1,1265 @@
+:root {
+  --fxc-primary: #0054e9;
+  --fxc-primary-hover: #0044ba;
+  --fxc-warning: #ffc409;
+  --fxc-danger: #eb445a;
+  --fxc-toolbar-bg: #f4f5f8;
+  --fxc-border: #dedede;
+  --fxc-text: #1c1c1e;
+  --fxc-text-muted: #666666;
+  --fxc-sidebar-width: 270px;
+  --fxc-hud-bg: #adff2f;
+  --fxc-font: 'Roboto', 'Helvetica Neue', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--fxc-font);
+  font-size: 16px;
+  color: var(--fxc-text);
+  background: #e9ecef;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* ===================== SHELL / SPLIT PANE ===================== */
+.fxc-shell {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.fxc-sidebar-backdrop {
+  display: none;
+}
+
+.fxc-sidebar {
+  width: var(--fxc-sidebar-width);
+  min-width: var(--fxc-sidebar-width);
+  max-width: var(--fxc-sidebar-width);
+  height: 100%;
+  background: #ffffff;
+  border-right: 1px solid #d7d8da;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  box-shadow: 1px 0 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, margin-left 0.2s ease;
+}
+
+.fxc-sidebar.closed {
+  margin-left: calc(var(--fxc-sidebar-width) * -1);
+}
+
+.fxc-sidebar-header {
+  height: 56px;
+  min-height: 56px;
+  background: var(--fxc-toolbar-bg);
+  border-bottom: 1px solid #d5d7dc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  z-index: 2;
+}
+
+.fxc-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+  color: #000000;
+  user-select: none;
+}
+
+.fxc-brand img {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.fxc-icon-btn {
+  border: none;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #444;
+  font-size: 16px;
+  transition: background 0.15s;
+}
+
+.fxc-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.fxc-sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 16px;
+}
+
+.fxc-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.fxc-item {
+  min-height: 46px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 400;
+  position: relative;
+  user-select: none;
+  text-decoration: none;
+}
+
+.fxc-item.clickable {
+  cursor: pointer;
+}
+
+.fxc-item.clickable:hover {
+  background: #f6f7f9;
+}
+
+.fxc-item.lines-full {
+  border-bottom: 1px solid var(--fxc-border);
+}
+
+.fxc-item.dense {
+  min-height: 38px;
+  padding: 4px 16px 8px;
+}
+
+.fxc-item-icon {
+  font-size: 26px;
+  width: 28px;
+  text-align: center;
+  color: #111;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.fxc-item-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fxc-chevron {
+  color: #9e9e9e;
+  font-size: 14px;
+  margin-left: auto;
+}
+
+.fxc-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 13px;
+  color: #fff;
+  background: var(--fxc-primary);
+}
+
+.fxc-badge.warning {
+  background: var(--fxc-warning);
+  color: #111;
+}
+
+/* Searchbar ("Go to") */
+.fxc-search-wrap {
+  padding: 6px 14px 12px;
+  border-bottom: 1px solid var(--fxc-border);
+  position: relative;
+}
+
+.fxc-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background: #ffffff;
+  border: 1px solid #ececec;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.fxc-search-box i {
+  font-size: 18px;
+  color: #777;
+}
+
+.fxc-search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 30px;
+  font-family: inherit;
+  color: #262626;
+  background: transparent;
+}
+
+.fxc-search-box input::placeholder {
+  color: #888;
+}
+
+.fxc-search-clear {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #888;
+  padding: 2px;
+  display: flex;
+}
+
+.fxc-search-results {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 48px;
+  background: #fff;
+  border: 1px solid #d5d7dc;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  z-index: 60;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.fxc-search-result {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fxc-search-result:last-child {
+  border-bottom: none;
+}
+
+.fxc-search-result:hover {
+  background: #f0f5ff;
+}
+
+.fxc-search-result-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #111;
+}
+
+.fxc-search-result-region {
+  font-size: 11.5px;
+  color: #666;
+}
+
+/* Ionic-style Pill Switch */
+.fxc-toggle {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  border-radius: 999px;
+  background: #d9dce0;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.fxc-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.18s ease;
+}
+
+.fxc-toggle.checked {
+  background: #8ab4f8;
+}
+
+.fxc-toggle.checked::after {
+  transform: translateX(20px);
+  background: var(--fxc-primary);
+}
+
+/* Inline Select (History, Skyways Type/Month/Time, Airspaces Preset/Floor) */
+.fxc-select-row {
+  justify-content: space-between;
+}
+
+.fxc-select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: #000000;
+  cursor: pointer;
+  outline: none;
+  text-align: right;
+  padding: 4px 2px;
+  max-width: 155px;
+}
+
+.fxc-select-left {
+  text-align: left;
+  padding-left: 0;
+}
+
+/* Range Slider (Opacity / Exaggeration) */
+.fxc-range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.fxc-range {
+  flex: 1;
+  accent-color: var(--fxc-primary);
+  cursor: pointer;
+  height: 4px;
+}
+
+.fxc-social-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.fxc-social-row a {
+  color: var(--fxc-primary);
+  font-size: 26px;
+  text-decoration: none;
+  display: inline-flex;
+}
+
+.fxc-social-row a:hover {
+  opacity: 0.8;
+}
+
+/* ===================== MAIN AREA (MAP + CHART) ===================== */
+.fxc-main {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fxc-map-container {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  min-height: 0;
+}
+
+.fxc-map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* Hide default MapLibre attribution clutter except subtle corner */
+.maplibregl-ctrl-attrib {
+  font-size: 11px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  padding: 1px 6px !important;
+}
+
+/* ===================== FLOATING TOP-LEFT NEON GREEN CONTROLS ===================== */
+.fxc-top-left-stack {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.fxc-neon-box {
+  pointer-events: auto;
+  background-color: var(--fxc-hud-bg);
+  opacity: 0.92;
+  border: 1px inset #555555;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font: 12px 'Nobile', Verdana, sans-serif;
+  color: #111;
+  user-select: none;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+.fxc-neon-box:hover {
+  opacity: 1;
+}
+
+.fxc-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 24px;
+}
+
+.fxc-name-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  padding: 3px 8px;
+}
+
+.fxc-hud-box {
+  text-align: right;
+  min-width: 92px;
+  line-height: 1.38;
+}
+
+.fxc-hud-box ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ===================== TOP-RIGHT MAP STYLE SWITCHER + PLANNER ===================== */
+.fxc-top-right-stack {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.fxc-style-dropdown-wrap {
+  position: relative;
+  pointer-events: auto;
+}
+
+.fxc-style-btn {
+  background: #ffffff;
+  border: none;
+  border-radius: 2px;
+  height: 40px;
+  padding: 0 16px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #000000;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fxc-style-btn:hover {
+  background: #f5f5f5;
+}
+
+.fxc-style-caret {
+  font-size: 10px;
+  color: #555;
+}
+
+.fxc-style-menu {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  min-width: 175px;
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  padding: 4px 0;
+  z-index: 50;
+}
+
+.fxc-style-menu-divider {
+  height: 1px;
+  background: #e5e5e5;
+  margin: 4px 0;
+}
+
+.fxc-style-option {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 8px 14px;
+  text-align: left;
+  font-size: 14px;
+  font-family: inherit;
+  color: #222;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fxc-style-option:hover {
+  background: #f0f4ff;
+}
+
+.fxc-style-option.active {
+  font-weight: 600;
+  color: var(--fxc-primary);
+}
+
+/* ===================== XC PLANNER FLOATING CARD ===================== */
+.fxc-planner-card {
+  pointer-events: auto;
+  min-width: 112px;
+  background: #ffffff;
+  opacity: 0.92;
+  border: 1px solid #717b87;
+  border-radius: 4px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.24);
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: #000000;
+  user-select: none;
+  overflow: hidden;
+}
+
+.fxc-planner-row {
+  padding: 4px 6px;
+  border-bottom: 1px solid #717b87;
+  text-align: center;
+  position: relative;
+}
+
+.fxc-planner-row:last-child {
+  border-bottom: none;
+}
+
+.fxc-planner-row.hoverable {
+  cursor: pointer;
+}
+
+.fxc-planner-row.hoverable:hover {
+  background: #f0f0f0;
+}
+
+.fxc-planner-row.active {
+  background: #d3d3d3;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fxc-planner-label {
+  font-size: 13px;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.fxc-planner-large {
+  font-size: 24px;
+  font-weight: 700;
+  color: #000000;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+
+.fxc-planner-large .unit {
+  font-size: 0.7em;
+  font-weight: 700;
+  color: #a9a9a9;
+  margin-left: 1px;
+}
+
+.fxc-planner-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  color: #000000;
+}
+
+.fxc-stepper-btn {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #bbb;
+  background: #f6f6f6;
+  color: #444;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.fxc-stepper-btn:hover {
+  background: #e2e8f0;
+  color: #000;
+}
+
+.fxc-planner-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ===================== BOTTOM-RIGHT ZOOM & SCALE CONTROLS ===================== */
+.fxc-bottom-right-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 28px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.fxc-zoom-stack {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.fxc-zoom-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: #ffffff;
+  color: #555;
+  font-size: 22px;
+  font-weight: 400;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.fxc-zoom-btn:hover {
+  background: #f2f2f2;
+  color: #111;
+}
+
+.fxc-zoom-btn + .fxc-zoom-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 1px;
+  background: #e6e6e6;
+}
+
+.fxc-3d-compass-bar {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.fxc-scale-bar {
+  position: absolute;
+  right: 60px;
+  bottom: 26px;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 2px 6px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 2px;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.fxc-scale-line {
+  height: 6px;
+  border-left: 2px solid #222;
+  border-right: 2px solid #222;
+  border-bottom: 2px solid #222;
+}
+
+/* ===================== LIVE TRACK MARKERS ===================== */
+.fxc-pilot-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fxc-pilot-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.fxc-pilot-dot.emergency {
+  animation: fxc-pulse 1.2s infinite;
+  border-color: #ffeb3b;
+}
+
+.fxc-pilot-label {
+  margin-top: 2px;
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #111;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  line-height: 1.25;
+}
+
+.fxc-pilot-label .agl {
+  font-weight: 400;
+  color: #555;
+  margin-left: 3px;
+}
+
+@keyframes fxc-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(235, 68, 90, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(235, 68, 90, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(235, 68, 90, 0);
+  }
+}
+
+/* XC Planner vertex & midpoint handles (used in CanvasMapFallback; WebGL map uses native circle layers) */
+.fxc-wpt-handle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.25px solid #000000;
+  cursor: pointer;
+}
+
+.fxc-wpt-handle:hover {
+  width: 12px;
+  height: 12px;
+}
+
+.fxc-wpt-handle:active {
+  cursor: grabbing;
+}
+
+.fxc-wpt-mid {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1.15px solid rgba(0, 0, 0, 0.58);
+  cursor: pointer;
+}
+
+.fxc-wpt-mid:hover {
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  border-color: #000000;
+}
+
+.fxc-wpt-mid:active {
+  cursor: grabbing;
+}
+
+.fxc-freedraw-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  background: rgba(28, 30, 35, 0.88);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ===================== TRACK CHART (BOTTOM DOCK) ===================== */
+.fxc-chart-dock {
+  height: 185px;
+  min-height: 155px;
+  background: #ffffff;
+  border-top: 1px solid #c8ccd0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 22;
+  user-select: none;
+}
+
+.fxc-chart-toolbar {
+  height: 30px;
+  padding: 0 10px;
+  background: #f5f6f8;
+  border-bottom: 1px solid #e0e2e6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.fxc-chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fxc-chart-btn {
+  border: 1px solid #c6cbd2;
+  background: #ffffff;
+  color: #222;
+  border-radius: 3px;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fxc-chart-btn:hover {
+  background: #eef4ff;
+  border-color: var(--fxc-primary);
+}
+
+.fxc-chart-btn.active {
+  background: var(--fxc-primary);
+  color: #ffffff;
+  border-color: var(--fxc-primary);
+}
+
+.fxc-chart-canvas-wrap {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  min-height: 0;
+}
+
+.fxc-chart-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* ===================== DRAG & DROP OVERLAY ===================== */
+.fxc-drop-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 84, 233, 0.16);
+  border: 3px dashed var(--fxc-primary);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fxc-drop-card {
+  background: #ffffff;
+  padding: 20px 32px;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fxc-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ===================== MODALS (IONIC STYLE) ===================== */
+.fxc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.fxc-modal {
+  background: #ffffff;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.fxc-modal.wide {
+  max-width: 720px;
+}
+
+.fxc-modal-header {
+  height: 52px;
+  min-height: 52px;
+  background: var(--fxc-toolbar-bg);
+  border-bottom: 1px solid #d5d7dc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.fxc-modal-title {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+  color: #000000;
+  margin: 0;
+}
+
+.fxc-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.fxc-modal-body.padded {
+  padding: 16px;
+}
+
+.fxc-modal-footer {
+  min-height: 50px;
+  background: var(--fxc-toolbar-bg);
+  border-top: 1px solid #d5d7dc;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 14px;
+}
+
+.fxc-btn {
+  border: none;
+  background: transparent;
+  color: var(--fxc-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.fxc-btn:hover {
+  background: rgba(0, 84, 233, 0.08);
+}
+
+.fxc-btn.solid {
+  background: var(--fxc-primary);
+  color: #ffffff;
+}
+
+.fxc-btn.solid:hover {
+  background: var(--fxc-primary-hover);
+}
+
+.fxc-btn.outline {
+  border: 1px solid var(--fxc-primary);
+  text-transform: none;
+  font-weight: 500;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* Airspace filter chips */
+.fxc-asp-init-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+.fxc-asp-init-label {
+  color: #666;
+  margin-right: auto;
+  font-size: 13px;
+}
+
+.fxc-asp-section {
+  padding: 12px 16px 6px;
+}
+
+.fxc-asp-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.fxc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fxc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #c7cbd1;
+  background: #f4f5f8;
+  color: #333;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fxc-chip.selected {
+  background: var(--fxc-primary);
+  border-color: var(--fxc-primary);
+  color: #ffffff;
+}
+
+/* Toast notification */
+.fxc-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  background: #2c2e33;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  max-width: 90vw;
+}
+
+.fxc-toast button {
+  border: none;
+  background: transparent;
+  color: #8ab4f8;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* Geolocation alert dialog (Ionic alert style matching mobile screenshot) */
+.fxc-alert-card {
+  background: #ffffff;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 310px;
+  padding: 20px 20px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.fxc-alert-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: #111;
+}
+
+.fxc-alert-msg {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+
+.fxc-alert-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Maplibre popup polish */
+.maplibregl-popup-content {
+  padding: 10px 12px !important;
+  font-family: var(--fxc-font) !important;
+  font-size: 12.5px !important;
+  border-radius: 4px !important;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.26) !important;
+  max-width: 280px !important;
+}
+
+.fxc-popup-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+  color: #111;
+}
+
+.fxc-popup-meta {
+  color: #444;
+  line-height: 1.45;
+}
+
+.fxc-popup-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+/* ===================== MOBILE RESPONSIVE (< 992px) ===================== */
+@media (max-width: 991px) {
+  .fxc-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    margin-left: 0 !important;
+    transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .fxc-sidebar.closed {
+    transform: translateX(-105%);
+  }
+
+  .fxc-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 35;
+  }
+
+  .fxc-chart-dock {
+    height: 160px;
+  }
+
+  .fxc-planner-card {
+    min-width: 106px;
+  }
+}
+
+/* Spinner animation */
+.fxc-spin {
+  animation: fxc-spin 1s linear infinite;
+}
+
+@keyframes fxc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
