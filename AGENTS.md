@@ -45,7 +45,7 @@ npm run deploy       # Build and deploy to Cloudflare Workers via wrangler
     │   ├── Sidebar.tsx               # Collapsible FlyXC sidebar menu
     │   ├── PlannerCard.tsx           # Floating XC route score, duration/speed steppers, actions
     │   ├── TrackChart.tsx            # Synchronized altitude/vario/speed chart & playback bar
-    │   └── modals/                   # Preferences, Airspace, Live, LiveSettings, Track, Waypoint, Share, Sounding, About/Support
+    │   └── modals/                   # Preferences, Airspace, Live, LiveSettings, Track, Waypoint, Share, Sounding
     ├── lib/
     │   ├── mapStyles.ts              # 8 base/topo styles, AWS Terrarium DEM, kk7 TMS URL builder
     │   ├── xcScorer.ts               # Exact 13-league multi-variant XC optimizer + WGS-84 Vincenty 28% FAI sectors

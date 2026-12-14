@@ -60,8 +60,6 @@ interface SidebarProps {
   onCenterOnLocation: () => void;
   onOpenSounding: () => void;
   onOpenPreferences: () => void;
-  onOpenAbout: () => void;
-  onOpenSupport: () => void;
   units: Units;
 }
 
@@ -106,8 +104,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCenterOnLocation,
   onOpenSounding,
   onOpenPreferences,
-  onOpenAbout,
-  onOpenSupport,
   units,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -666,19 +662,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="fxc-item clickable lines-full" role="button" tabIndex={0} onClick={onOpenPreferences}>
               <i aria-hidden="true" className="las la-cog fxc-item-icon" />
               <span className="fxc-item-label">Preferences</span>
-              <i className="las la-angle-right fxc-chevron" />
-            </div>
-
-            {/* About */}
-            <div className="fxc-item clickable lines-full" role="button" tabIndex={0} onClick={onOpenAbout}>
-              <i aria-hidden="true" className="las la-info fxc-item-icon" />
-              <span className="fxc-item-label">About</span>
-            </div>
-
-            {/* Support flyXC */}
-            <div className="fxc-item clickable lines-full" role="button" tabIndex={0} onClick={onOpenSupport}>
-              <i aria-hidden="true" className="las la-hand-holding-usd fxc-item-icon" />
-              <span className="fxc-item-label">Support flyXC</span>
               <i className="las la-angle-right fxc-chevron" />
             </div>
 

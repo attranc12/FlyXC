@@ -54,7 +54,6 @@ import { TrackModal } from './components/modals/TrackModal';
 import { WaypointModal } from './components/modals/WaypointModal';
 import { ShareModal } from './components/modals/ShareModal';
 import { SoundingModal } from './components/modals/SoundingModal';
-import { AboutModal, SupportModal } from './components/modals/AboutSupportModals';
 
 export const App: React.FC = () => {
   const initialUrl = useMemo(() => parseInitialUrlState(), []);
@@ -637,8 +636,6 @@ export const App: React.FC = () => {
         onCenterOnLocation={handleCenterOnLocation}
         onOpenSounding={() => setActiveModal('sounding')}
         onOpenPreferences={() => setActiveModal('preferences')}
-        onOpenAbout={() => setActiveModal('about')}
-        onOpenSupport={() => setActiveModal('support')}
         units={units}
       />
 
@@ -849,9 +846,6 @@ export const App: React.FC = () => {
       {activeModal === 'sounding' && (
         <SoundingModal center={mapCenter} units={units} onClose={() => setActiveModal(null)} />
       )}
-
-      {activeModal === 'about' && <AboutModal onClose={() => setActiveModal(null)} />}
-      {activeModal === 'support' && <SupportModal onClose={() => setActiveModal(null)} />}
 
       {/* Geolocation Error Alert (matches flyxc.app mobile/desktop dialog) */}
       {geoErrorDialog && (

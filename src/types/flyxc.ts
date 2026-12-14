@@ -256,6 +256,4 @@ export type ActiveModal =
   | 'tracks'
   | 'share'
   | 'waypoint'
-  | 'sounding'
-  | 'about'
-  | 'support';
+  | 'sounding';
